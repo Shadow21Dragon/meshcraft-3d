@@ -1,0 +1,8 @@
+services:
+  meshcraft:
+    build: .
+    # Example: docker compose run meshcraft simplify /data/sphere.obj -o /data/out.obj --reduction 0.5
+    command: ["--help"]
+    volumes:
+      - ./examples:/data/examples:ro
+      - ./outputs:/data

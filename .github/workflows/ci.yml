@@ -1,0 +1,23 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check src tests scripts app.py
+      - name: Format check
+        run: ruff format --check src tests scripts app.py
+      - name: Tests
+        run: pytest -q
+      - name: Benchmark smoke test (small mesh only — full table is in README)
+        run: |
+          python scripts/make_test_meshes.py examples/generated
+          meshcraft benchmark --meshes examples/generated/sphere.obj --reductions 0.5,0.9 --output-dir bench
+          meshcraft simplify examples/generated/sphere.obj -o /tmp/sphere_small.obj --reduction 0.75 --report /tmp/report.json
